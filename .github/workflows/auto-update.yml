@@ -2,21 +2,31 @@ name: Push new tag update to stable branch
 
 on:
   schedule:
-    # Daily for now
+    # Daily at 07:09 UTC
     - cron: '9 7 * * *'
   workflow_dispatch:
 
-permissions: write-all
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   update-snapcraft-yaml:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout this repo
+      - name: Checkout repository
         uses: actions/checkout@v4
-      - name: Run desktop-snaps action  
-        uses: ubuntu/desktop-snaps@UDENG-961-optionally_take_user_as_input
         with:
-          user: sameersharma2006
+          token: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run desktop-snaps action
+        uses: ubuntu/desktop-snaps@stable
+        with:
           token: ${{ secrets.GITHUB_TOKEN }}
           repo: ${{ github.repository }}
+          # Optional inputs supported by ubuntu/desktop-snaps@stable:
+          # version-schema: '^v?(\d+\.\d+\.\d+)$'
+          # yaml-path: 'snap/snapcraft.yaml'
