@@ -1,5 +1,5 @@
 name: transmission
-base: core24
+base: core26
 adopt-info: transmission
 grade: stable
 confinement: strict
@@ -63,8 +63,8 @@ parts:
     after: [transmission]
     plugin: nil
     stage-packages:
-      - libminiupnpc17
-      - libnatpmp1
+      - libminiupnpc21
+      - libnatpmp1t64
     prime:
       - usr/lib/*/libminiupnpc*
       - usr/lib/*/libnatpmp*
