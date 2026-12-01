@@ -1,4 +1,4 @@
-name: Push new tag update to stable branch
+name: Auto-update Transmission snap version
 
 on:
   schedule:
@@ -6,27 +6,32 @@ on:
     - cron: '9 7 * * *'
   workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  update-snapcraft-yaml:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
+  check-upstream:
+    permissions:
+      contents: read
+      issues: write
+    uses: canonical/robotics-actions-workflows/.github/workflows/upstream-gh-tag-monitor.yaml@main
+    with:
+      source-repo: 'transmission/transmission'
+      git-ref: 'main' # Change to 'stable' if you maintain a separate stable branch
+      issue-assignee: '@sameersharma2006'
 
-      - name: Run desktop-snaps action
-        uses: ubuntu/desktop-snaps@stable
-        with:
-          token: ${{ secrets.GITHUB_TOKEN }}
-          repo: ${{ github.repository }}
-          # Optional inputs supported by ubuntu/desktop-snaps@stable:
-          # version-schema: '^v?(\d+\.\d+\.\d+)$'
+  bump-version:
+    needs: check-upstream
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: read
+    uses: canonical/robotics-actions-workflows/.github/workflows/bump-snap-version.yaml@main
+    with:
+      git-ref: 'main' # Change to 'stable' if you maintain a separate stable branch
+      pr-reviewer: '@sameersharma2006'
+
           # yaml-path: 'snap/snapcraft.yaml'
