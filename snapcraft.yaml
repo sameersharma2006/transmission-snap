@@ -12,13 +12,11 @@ source-code: https://github.com/sameersharma2006/transmission-snap/blob/main/sna
 platforms:
   amd64:
   arm64:
-
 slots:
   transmission:
     interface: dbus
     bus: session
     name: com.transmissionbt.transmission
-
 apps:
   transmission:
     command: usr/bin/transmission-gtk
@@ -33,12 +31,11 @@ apps:
       - removable-media
       - unity7
       - screen-inhibit-control
-
 parts:
   transmission:
     source: https://github.com/transmission/transmission.git
     source-depth: 1
-    source-tag: '4.1.4'
+    source-tag: '4.1.5'
     plugin: cmake
     parse-info: [usr/share/metainfo/transmission-gtk.metainfo.xml]
     cmake-parameters:
@@ -58,7 +55,6 @@ parts:
       craftctl set version=$(git describe --tags --abbrev=0)
       sed -e 's|Icon=transmission-gtk|Icon=${SNAP}/usr/share/icons/hicolor/scalable/apps/transmission-gtk.svg|' -i gtk/transmission-gtk.desktop.in
       sed -i '50d' gtk/transmission-gtk.metainfo.xml.in
-
   deps:
     after: [transmission]
     plugin: nil
